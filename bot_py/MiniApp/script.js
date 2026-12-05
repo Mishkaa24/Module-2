@@ -1,3 +1,11 @@
+const tg = window.Telegram?.WebApp || null;
+
+if (tg) {
+tg.ready();
+tg.expand();
+
+}
+
 
 const QUEST_TASKS = [
     "Знайди загублений ключ у старій вежі до заходу сонця.",

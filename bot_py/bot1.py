@@ -1,11 +1,13 @@
 
 import random
 import telebot
+from telebot import types
 
 from config import BOT_TOKEN
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
+MINIAPP_URL = "https://mishkaa24.github.io/bot_html-module2/index.html"
 
 # -------------------------
 # DATA
@@ -71,6 +73,7 @@ HELP_TEXT = (
     "📜 Що вміє твій провідник:\n\n"
     "/start - познайомитися з провідником\n"
     "/help - показати цю довідку\n"
+    "/app - відкрити екран асистента\n"
     "/quest - отримати завдання на подорож\n"
     "/inventory або /bag - переглянути наплічник\n"
     "/riddle - отримати загадку мандрівника\n"
@@ -107,6 +110,23 @@ def handle_help(message):
         message.chat.id,
         HELP_TEXT,
         reply_markup=keyboard
+    )
+
+#-------------------------
+@bot.message_handler(commands=["app"])
+def handle_app(message):
+    app_keyboard = types.InlineKeyboardMarkup()
+    app_keyboard.add(
+        types.InlineKeyboardButton(
+            "Відкрити екран асистента 🗺️",
+            web_app=types.WebAppInfo(url=MINIAPP_URL)
+        )
+    )
+
+    bot.send_message(
+        message.chat.id,
+        "🗺️ Екран асистента готовий. Натисни кнопку нижче.",
+        reply_markup=app_keyboard
     )
 
 #-------------------------
