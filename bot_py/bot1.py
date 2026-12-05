@@ -7,7 +7,7 @@ from config import BOT_TOKEN
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
-MINIAPP_URL = "https://mishkaa24.github.io/bot_html-module2/index.html"
+MINIAPP_URL = "https://mishkaa24.github.io/bot_html-module2"
 
 # -------------------------
 # DATA
