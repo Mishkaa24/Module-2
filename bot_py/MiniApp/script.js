@@ -1,3 +1,4 @@
+
 const QUEST_TASKS = [
     "Знайди загублений ключ у старій вежі до заходу сонця.",
     "Проведи караван через туманний ліс, оминаючи пастки.",
@@ -15,16 +16,54 @@ const INVENTORY_POOL = [
     "Карта підземель"
 ];
 
+// Нові фрази настрою
+const MOOD_PHRASES = [
+    "Сповнений енергії та готовий підкорювати гори!",
+    "Задумливо дивлюся на зоряне небо...",
+    "Трохи втомився біля багаття, але чекаю на похід.",
+    "Сьогодні чудовий день для нових пригод!",
+    "Відчуваю, що попереду нас чекає щось цікаве!"
+];
+
+// Знаходимо HTML-елементи
 const questText = document.getElementById("quest-text");
 const questButton = document.getElementById("quest-button");
+
 const inventoryList = document.getElementById("inventory-list");
 const inventoryButton = document.getElementById("inventory-button");
 
+const moodText = document.getElementById("mood-text");
+const moodButton = document.getElementById("mood-button");
+
+// Елементи часу
+const questTime = document.getElementById("quest-time");
+const inventoryTime = document.getElementById("inventory-time");
+const moodTime = document.getElementById("mood-time");
+
+// Лічильник дій
+let clickCount = 0;
+const clickCountText = document.getElementById("click-count");
+
+// Функція оновлення статистики та часу
+function updateStats(timestamp) {
+    clickCount++;
+
+    clickCountText.textContent = clickCount;
+
+    timestamp.textContent =
+        "Оновлено о " + new Date().toLocaleTimeString();
+}
+
+// Нова випадкова місія
 questButton.addEventListener("click", () => {
     const index = Math.floor(Math.random() * QUEST_TASKS.length);
+
     questText.textContent = QUEST_TASKS[index];
+
+    updateStats(questTime);
 });
 
+// Перевірка наплічника
 inventoryButton.addEventListener("click", () => {
     const pool = INVENTORY_POOL.slice();
     const selected = [];
@@ -38,7 +77,19 @@ inventoryButton.addEventListener("click", () => {
 
     selected.forEach((item) => {
         const listItem = document.createElement("li");
+
         listItem.textContent = item;
         inventoryList.appendChild(listItem);
     });
+
+    updateStats(inventoryTime);
+});
+
+// Визначення настрою провідника
+moodButton.addEventListener("click", () => {
+    const index = Math.floor(Math.random() * MOOD_PHRASES.length);
+
+    moodText.textContent = MOOD_PHRASES[index];
+
+    updateStats(moodTime);
 });

@@ -1,3 +1,4 @@
+
 * {
     box-sizing: border-box;
 }
@@ -48,8 +49,10 @@ h1 {
     opacity: 0.85;
 }
 
+/* Спільні стилі для всіх кнопок */
 #quest-button,
-#inventory-button {
+#inventory-button,
+#mood-button {
     background: #7c5cff;
     color: #ffffff;
     border: none;
@@ -60,12 +63,34 @@ h1 {
 }
 
 #quest-button:hover,
-#inventory-button:hover {
+#inventory-button:hover,
+#mood-button:hover {
     background: #6846e6;
 }
 
+/* Список предметів */
 #inventory-list {
     text-align: left;
     margin: 0 0 16px;
     padding-left: 20px;
+}
+
+/* Час оновлення */
+.timestamp {
+    color: #aaa3bd;
+    font-size: 12px;
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+/* Статистика */
+.stats {
+    background: #2d2745;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.stats p {
+    margin: 0;
 }
