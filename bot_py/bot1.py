@@ -81,6 +81,28 @@ HELP_TEXT = (
     "/gift [ім'я] - подарувати магічний сувенір\n\n"
     "Або просто напиши мені будь-яке повідомлення!"
 )
+#----------------------------
+
+@bot.message_handler(commands=["app"])
+def handle_app(message):
+    markup = types.InlineKeyboardMarkup()
+
+    # Створюємо спеціальний об'єкт WebAppInfo з HTTPS адресою
+    web_app = types.WebAppInfo(url=MINIAPP_URL)
+
+    # Створюємо інлайн-кнопку з параметром web_app
+    button = types.InlineKeyboardButton(
+        text="Відкрити екран асистента 🗺️",
+        web_app=web_app
+    )
+
+    markup.add(button)
+
+    bot.send_message(
+        message.chat.id,
+        "Тисни кнопку нижче, щоб відкрити свій персональний екран провідника:",
+        reply_markup=markup
+    )
 
 
 # -------------------------

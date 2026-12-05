@@ -4,8 +4,13 @@ if (tg) {
 tg.ready();
 tg.expand();
 
+    tg.MainButton.onClick(() => {
+        tg.sendData(JSON.stringify({
+            type: "quest",
+            task: currentTask
+        }));
+    });
 }
-
 
 const QUEST_TASKS = [
     "Знайди загублений ключ у старій вежі до заходу сонця.",
@@ -59,7 +64,7 @@ function updateStats(timestamp) {
     clickCountText.textContent = clickCount;
 
     timestamp.textContent =
-        "Оновлено о " + new Date().toLocaleTimeString();
+        "Оновлено о " + new Date().toLocaleTimeString()+2;
 }
 
 // Нова випадкова місія
