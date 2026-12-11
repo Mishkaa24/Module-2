@@ -4,10 +4,17 @@
     box-sizing: border-box;
 }
 
+:root {
+    --bg-color: #080808;
+    --text-color: #f5f5f5;
+    --card-color: #141414;
+    --border-color: #292929;
+}
+
 body {
     margin: 0;
-    background: #080808;
-    color: #f5f5f5;
+    background: var(--bg-color);
+    color: var(--text-color);
     font-family: Arial, Helvetica, sans-serif;
     line-height: 1.6;
 }
@@ -29,7 +36,8 @@ h1 {
 }
 
 .subtitle {
-    color: #888888;
+    color: var(--text-color);
+    opacity: 0.55;
     font-size: 14px;
     margin-top: 0;
     margin-bottom: 30px;
@@ -37,8 +45,8 @@ h1 {
 
 /* Cards */
 .card {
-    background: #141414;
-    border: 1px solid #292929;
+    background: var(--card-color);
+    border: 1px solid var(--border-color);
     border-radius: 14px;
     padding: 24px 20px;
     margin-bottom: 16px;
@@ -46,7 +54,7 @@ h1 {
 }
 
 .card:hover {
-    border-color: #444444;
+    border-color: #555555;
 }
 
 h2 {
@@ -59,7 +67,8 @@ h2 {
 
 .card p {
     font-size: 14px;
-    color: #cccccc;
+    color: var(--text-color);
+    opacity: 0.8;
 }
 
 /* Avatar */
@@ -70,7 +79,7 @@ h2 {
     border-radius: 50%;
     margin: 0 auto 18px;
     object-fit: cover;
-    border: 1px solid #333333;
+    border: 1px solid var(--border-color);
 }
 
 /* Buttons */
@@ -107,7 +116,7 @@ h2 {
     text-align: left;
     margin: 0 0 18px;
     padding-left: 22px;
-    color: #cccccc;
+    color: var(--text-color);
     font-size: 14px;
 }
 
@@ -115,9 +124,19 @@ h2 {
     padding: 3px 0;
 }
 
+/* Inventory hint */
+.inventory-hint {
+    font-size: 11px !important;
+    opacity: 0.6 !important;
+    line-height: 1.5;
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
 /* Timestamps */
 .timestamp {
-    color: #666666 !important;
+    color: var(--text-color) !important;
+    opacity: 0.4 !important;
     font-size: 11px !important;
     margin-top: 18px;
     margin-bottom: 0;
@@ -125,8 +144,8 @@ h2 {
 
 /* Statistics */
 .stats {
-    background: #141414;
-    border: 1px solid #292929;
+    background: var(--card-color);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 14px;
     margin-top: 22px;
@@ -134,12 +153,13 @@ h2 {
 
 .stats p {
     margin: 0;
-    color: #888888;
+    color: var(--text-color);
+    opacity: 0.6;
     font-size: 13px;
 }
 
 #click-count {
-    color: #ffffff;
+    color: var(--text-color);
     font-weight: 600;
 }
 

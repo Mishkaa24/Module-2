@@ -1,4 +1,4 @@
-
+import json
 import random
 import telebot
 from telebot import types
@@ -83,26 +83,31 @@ HELP_TEXT = (
 )
 #----------------------------
 
+
 @bot.message_handler(commands=["app"])
 def handle_app(message):
-    markup = types.InlineKeyboardMarkup()
 
-    # Створюємо спеціальний об'єкт WebAppInfo з HTTPS адресою
-    web_app = types.WebAppInfo(url=MINIAPP_URL)
-
-    # Створюємо інлайн-кнопку з параметром web_app
-    button = types.InlineKeyboardButton(
-        text="Відкрити екран асистента 🗺️",
-        web_app=web_app
+    # Create a reply keyboard
+    app_keyboard = types.ReplyKeyboardMarkup(
+        resize_keyboard=True
     )
 
-    markup.add(button)
+    # Create a Web App button
+    web_app_button = types.KeyboardButton(
+        text="Відкрити екран асистента 🗺️",
+        web_app=types.WebAppInfo(url=MINIAPP_URL)
+    )
 
+    # Add button to keyboard
+    app_keyboard.add(web_app_button)
+
+    # Send the keyboard to the user
     bot.send_message(
         message.chat.id,
-        "Тисни кнопку нижче, щоб відкрити свій персональний екран провідника:",
-        reply_markup=markup
+        "🗺️ Натисни кнопку нижче, щоб відкрити асистента:",
+        reply_markup=app_keyboard
     )
+
 
 
 # -------------------------
@@ -214,6 +219,44 @@ def handle_gift(message):
             "⚠️ Вкажи ім'я після команди!\n"
             "Правильний формат: /gift [ім'я]"
         )
+
+
+# -------------------------
+# MINI APP DATA
+# -------------------------
+
+@bot.message_handler(content_types=["web_app_data"])
+def handle_web_app_data(message):
+
+    # Get data sent from JavaScript
+    data = message.web_app_data.data
+
+    # Convert JSON text into a Python dictionary
+    payload = json.loads(data)
+
+    # Check if the received data is inventory
+    if payload.get("type") == "inventory":
+
+        # Get the list of items
+        items = payload.get("items", [])
+
+        # Check if inventory contains items
+        if items:
+
+            # Combine items into a readable message
+            inventory_text = "\n• ".join(items)
+
+            # Send inventory back to the user
+            bot.send_message(
+                message.chat.id,
+                "🎒 Твоє спорядження:\n\n• " + inventory_text
+            )
+
+        else:
+            bot.send_message(
+                message.chat.id,
+                "🎒 Твій наплічник поки порожній."
+            )
 
 
 # -------------------------

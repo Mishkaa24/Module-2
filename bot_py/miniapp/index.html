@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Провідник квесту</title>
     <link rel="stylesheet" href="style.css">
+
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
     <div class="app">
@@ -28,6 +31,12 @@
                 <li>Наплічник порожній</li>
             </ul>
             <button id="inventory-button">Перевірити наплічник</button>
+
+            <!-- Підказка перед відправленням -->
+            <p class="inventory-hint">
+                💡 Натискання кнопки внизу збереже твій вибір та поверне тебе до чату
+            </p>
+
             <p class="timestamp" id="inventory-time">Востаннє оновлено: ще не було</p>
         </div>
 

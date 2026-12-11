@@ -1,17 +1,50 @@
-const tg = window.Telegram?.WebApp || null;
 
+// Telegram Web App
+const tg = window.Telegram?.WebApp;
+
+// Поточний інвентар
+let currentInventory = [];
+
+// Ініціалізація Telegram
 if (tg) {
-tg.ready();
-tg.expand();
+    tg.ready();
+    tg.expand();
 
+    // Спочатку ховаємо кнопку відправлення
+    tg.MainButton.hide();
+
+    // Обробник натискання Telegram MainButton
     tg.MainButton.onClick(() => {
-        tg.sendData(JSON.stringify({
-            type: "quest",
-            task: currentTask
-        }));
+        if (currentInventory.length > 0) {
+            const data = {
+                type: "inventory",
+                items: currentInventory
+            };
+
+            // Відправляємо інвентар боту
+            tg.sendData(JSON.stringify(data));
+        }
     });
 }
 
+// Адаптація під тему Telegram
+function applyTelegramTheme() {
+    if (tg?.themeParams) {
+        document.documentElement.style.setProperty(
+            '--bg-color',
+            tg.themeParams.bg_color || '#080808'
+        );
+
+        document.documentElement.style.setProperty(
+            '--text-color',
+            tg.themeParams.text_color || '#f5f5f5'
+        );
+    }
+}
+
+applyTelegramTheme();
+
+// Список завдань
 const QUEST_TASKS = [
     "Знайди загублений ключ у старій вежі до заходу сонця.",
     "Проведи караван через туманний ліс, оминаючи пастки.",
@@ -20,6 +53,7 @@ const QUEST_TASKS = [
     "Доберися до маяка і запали вогонь, поки шторм не накрив берег."
 ];
 
+// Предмети для наплічника
 const INVENTORY_POOL = [
     "Сталевий меч",
     "Щит вартового",
@@ -29,7 +63,7 @@ const INVENTORY_POOL = [
     "Карта підземель"
 ];
 
-// Нові фрази настрою
+// Фрази настрою
 const MOOD_PHRASES = [
     "Сповнений енергії та готовий підкорювати гори!",
     "Задумливо дивлюся на зоряне небо...",
@@ -38,7 +72,7 @@ const MOOD_PHRASES = [
     "Відчуваю, що попереду нас чекає щось цікаве!"
 ];
 
-// Знаходимо HTML-елементи
+// HTML-елементи
 const questText = document.getElementById("quest-text");
 const questButton = document.getElementById("quest-button");
 
@@ -57,17 +91,16 @@ const moodTime = document.getElementById("mood-time");
 let clickCount = 0;
 const clickCountText = document.getElementById("click-count");
 
-// Функція оновлення статистики та часу
+// Оновлення статистики та часу
 function updateStats(timestamp) {
     clickCount++;
-
     clickCountText.textContent = clickCount;
 
     timestamp.textContent =
-        "Оновлено о " + new Date().toLocaleTimeString()+2;
+        "Оновлено о " + new Date().toLocaleTimeString();
 }
 
-// Нова випадкова місія
+// Генерація нового завдання
 questButton.addEventListener("click", () => {
     const index = Math.floor(Math.random() * QUEST_TASKS.length);
 
@@ -81,19 +114,31 @@ inventoryButton.addEventListener("click", () => {
     const pool = INVENTORY_POOL.slice();
     const selected = [];
 
+    // Випадковий вибір трьох різних предметів
     while (selected.length < 3) {
         const index = Math.floor(Math.random() * pool.length);
         selected.push(pool.splice(index, 1)[0]);
     }
 
+    // Зберігаємо предмети в поточному інвентарі
+    currentInventory = selected;
+
+    // Очищаємо попередній список
     inventoryList.replaceChildren();
 
-    selected.forEach((item) => {
+    // Виводимо предмети на сторінку
+    currentInventory.forEach((item) => {
         const listItem = document.createElement("li");
 
         listItem.textContent = item;
         inventoryList.appendChild(listItem);
     });
+
+    // Налаштовуємо кнопку Telegram
+    if (tg) {
+        tg.MainButton.setText("Надіслати спорядження в чат 🎒");
+        tg.MainButton.show();
+    }
 
     updateStats(inventoryTime);
 });
