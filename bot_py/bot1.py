@@ -5,6 +5,37 @@ from telebot import types
 
 from config import BOT_TOKEN
 
+USERS_DATA_FILE = "users_data.json"
+
+
+def load_users_data():
+    try:
+        with open(USERS_DATA_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+
+def save_users_data(users_data):
+    with open(USERS_DATA_FILE, "w", encoding="utf-8") as file:
+        json.dump(users_data, file, ensure_ascii=False, indent=2)
+
+
+def get_or_create_user(users_data, message):
+    user_id = str(message.from_user.id)
+    if user_id not in users_data:
+        users_data[user_id] = {
+            "first_name": message.from_user.first_name,
+            "state": "idle",
+            "completed_quests": 0,
+            "current_quest": None,
+            "inventory": [],
+        }
+    return users_data[user_id]
+
+
+users_data = load_users_data()
+
 bot = telebot.TeleBot(BOT_TOKEN)
 
 MINIAPP_URL = "https://mishkaa24.github.io/bot_html-module2"
@@ -25,6 +56,7 @@ DEFAULT_REPLIES = [
     "Ти все зможеш, {name}!",
     "Скоро початок завдання, {name}!",
 ]
+GUIDE_REPLIES = DEFAULT_REPLIES
 
 SECRET_WORD = "артефакт"
 
@@ -116,13 +148,24 @@ def handle_app(message):
 
 @bot.message_handler(commands=["start"])
 def handle_start(message):
-    name = message.from_user.first_name
+    record = get_or_create_user(users_data, message)
+    name = record["first_name"]
 
-    text = (
-        f"Вітаю у світі пригод, {name}! 🗺️\n"
-        "Я твій особистий провідник у цьому квесті.\n"
-        "Напиши /help, щоб подивитися мої можливості."
-    )
+    if record["completed_quests"] > 0 or record["inventory"]:
+        text = (
+            f"З поверненням, {name}! 🗺️\n"
+            f"Завершено завдань: {record['completed_quests']}. "
+            f"Предметів у наплічнику: {len(record['inventory'])}.\n"
+            "Напиши /help, щоб подивитися мої можливості."
+        )
+    else:
+        text = (
+            f"Вітаю у світі пригод, {name}! 🗺️\n"
+            "Я твій особистий провідник у цьому квесті.\n"
+            "Напиши /help, щоб подивитися мої можливості."
+        )
+
+    save_users_data(users_data)
 
     bot.send_message(
         message.chat.id,
@@ -160,10 +203,14 @@ def handle_app(message):
 @bot.message_handler(commands=["quest"])
 def handle_quest(message):
     task = random.choice(QUEST_TASKS)
+    record = get_or_create_user(users_data, message)
+    record["current_quest"] = task
+    record["state"] = "waiting_for_report"
+    save_users_data(users_data)
 
     bot.send_message(
         message.chat.id,
-        f"🗺️ Твоє завдання:\n\n{task}"
+        f"🗺️ Твоє завдання:\n\n{task}\n\nНадішли звіт, коли виконаєш його!"
     )
 
 #-------------------------
@@ -269,6 +316,19 @@ def handle_any_message(message):
     if not message.text:
         return
 
+    record = get_or_create_user(users_data, message)
+    if record["state"] == "waiting_for_report" and record["current_quest"]:
+        quest = record["current_quest"]
+        record["completed_quests"] += 1
+        record["current_quest"] = None
+        record["state"] = "idle"
+        save_users_data(users_data)
+        bot.send_message(
+            message.chat.id,
+            f"✅ Звіт прийнято! Завдання «{quest}» зараховано."
+        )
+        return
+
     text = message.text.lower()
     name = message.from_user.first_name
 
@@ -292,7 +352,7 @@ def handle_any_message(message):
             return
 
     # Default response
-    reply = random.choice(DEFAULT_REPLIES)
+    reply = random.choice(GUIDE_REPLIES)
 
     bot.send_message(
         message.chat.id,
