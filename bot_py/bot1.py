@@ -291,37 +291,33 @@ def handle_gift(message):
 
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
+    payload = json.loads(message.web_app_data.data)
+    record = get_or_create_user(users_data, message)
 
-    # Get data sent from JavaScript
-    data = message.web_app_data.data
+    if payload.get("type") == "quest":
+        task = payload.get("task", "")
+        record["completed_quests"] += 1
+        record["current_quest"] = None
+        record["state"] = "idle"
+        text = (
+            "📱 Вибір із застосунку отримано!\n"
+            f"«{task}» зараховано до виконаних завдань!"
+        )
 
-    # Convert JSON text into a Python dictionary
-    payload = json.loads(data)
-
-    # Check if the received data is inventory
-    if payload.get("type") == "inventory":
-
-        # Get the list of items
+    elif payload.get("type") == "inventory":
         items = payload.get("items", [])
+        for item in items:
+            if item not in record["inventory"]:
+                record["inventory"].append(item)
 
-        # Check if inventory contains items
-        if items:
+        items_list = "\n".join(f"- {item}" for item in record["inventory"])
+        text = f"🎒 Твій наплічник оновлено даними з екрана:\n{items_list}"
 
-            # Combine items into a readable message
-            inventory_text = "\n• ".join(items)
+    else:
+        text = "Отримано невідомий тип даних із застосунку."
 
-            # Send inventory back to the user
-            bot.send_message(
-                message.chat.id,
-                "🎒 Твоє спорядження:\n\n• " + inventory_text
-            )
-
-        else:
-            bot.send_message(
-                message.chat.id,
-                "🎒 Твій наплічник поки порожній."
-            )
-
+    save_users_data(users_data)
+    bot.send_message(message.chat.id, text)
 
 # -------------------------
 # GENERAL MESSAGES
