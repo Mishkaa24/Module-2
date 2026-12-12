@@ -20,7 +20,6 @@ def save_users_data(users_data):
     with open(USERS_DATA_FILE, "w", encoding="utf-8") as file:
         json.dump(users_data, file, ensure_ascii=False, indent=2)
 
-
 def get_or_create_user(users_data, message):
     user_id = str(message.from_user.id)
     if user_id not in users_data:
@@ -107,6 +106,7 @@ HELP_TEXT = (
     "/help - показати цю довідку\n"
     "/app - відкрити екран асистента\n"
     "/quest - отримати завдання на подорож\n"
+    "/progress - переглянути прогрес мандрівника\n"
     "/inventory або /bag - переглянути наплічник\n"
     "/riddle - отримати загадку мандрівника\n"
     "/dice - кинути кубик долі\n"
@@ -145,6 +145,23 @@ def handle_app(message):
 # -------------------------
 # COMMANDS
 # -------------------------
+
+@bot.message_handler(commands=["progress"])
+def handle_progress(message):
+    record = get_or_create_user(users_data, message)
+
+    if record["inventory"]:
+        items_str = "\n".join(f"- {item}" for item in record["inventory"])
+    else:
+        items_str = "поки порожньо"
+
+    text = (
+        f"📊 Прогрес мандрівника {record['first_name']}:\n"
+        f"🏆 Виконано квестів: {record['completed_quests']}\n"
+        f"🎒 Наплічник:\n{items_str}"
+    )
+    bot.send_message(message.chat.id, text)
+
 
 @bot.message_handler(commands=["start"])
 def handle_start(message):
