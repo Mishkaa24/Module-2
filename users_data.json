@@ -2,8 +2,15 @@
   "1610621590": {
     "first_name": "Mishka",
     "state": "idle",
-    "completed_quests": 2,
+    "completed_quests": 6,
     "current_quest": null,
-    "inventory": []
+    "inventory": [
+      "Зілля зцілення",
+      "Сталевий меч",
+      "Мотузка",
+      "Щит вартового",
+      "Ліхтар мандрівника",
+      "Карта підземель"
+    ]
   }
 }

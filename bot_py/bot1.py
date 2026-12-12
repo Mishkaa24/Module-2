@@ -295,14 +295,15 @@ def handle_web_app_data(message):
     record = get_or_create_user(users_data, message)
 
     if payload.get("type") == "quest":
-        task = payload.get("task", "")
-        record["completed_quests"] += 1
-        record["current_quest"] = None
-        record["state"] = "idle"
-        text = (
-            "📱 Вибір із застосунку отримано!\n"
-            f"«{task}» зараховано до виконаних завдань!"
-        )
+        task = payload.get("task", "").strip()
+
+        if not task:
+            bot.send_message(message.chat.id, "Не вдалося отримати завдання з Mini App.")
+            return
+
+        record["current_quest"] = task
+        record["state"] = "waiting_for_report"
+        text = f"🗺️ Твоє завдання з Mini App:\n\n{task}\n\nНадішли звіт, коли виконаєш його!"
 
     elif payload.get("type") == "inventory":
         items = payload.get("items", [])
@@ -318,7 +319,6 @@ def handle_web_app_data(message):
 
     save_users_data(users_data)
     bot.send_message(message.chat.id, text)
-
 # -------------------------
 # GENERAL MESSAGES
 # -------------------------
