@@ -28,12 +28,26 @@ def get_or_create_user(users_data, message):
             "state": "idle",
             "completed_quests": 0,
             "current_quest": None,
+            "current_riddle": None,
             "inventory": [],
+            "solved_riddles": 0,
         }
+    else:
+        users_data[user_id].setdefault("current_riddle", None)
+        users_data[user_id].setdefault("solved_riddles", 0)
     return users_data[user_id]
 
 
+def get_guide_title(completed_quests):
+    if completed_quests <= 1:
+        return "Новачок квесту"
+    if completed_quests <= 4:
+        return "Досвідчений мандрівник"
+    return "Легенда серед провідників"
+
+
 users_data = load_users_data()
+riddle_attempts = {}
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -76,11 +90,19 @@ INVENTORY_POOL = [
     "чарівний ліхтар",
 ]
 
-# New: Riddles for the traveler
 RIDDLES = [
-    "🧩 Я завжди показую шлях, але сам нікуди не йду. Що я? (Компас)",
-    "🧩 Мене розгортають, щоб знайти дорогу, але я не маю ніг. Що я? (Мапа)",
-    "🧩 Я високо в небі, освітлюю шлях мандрівникам уночі. Що я? (Місяць)",
+    {
+        "question": "Не має ніг, а йде; не має рота, а каже, коли час рушати в дорогу. Що це?",
+        "answer": "годинник",
+    },
+    {
+        "question": "Чим глибше в землю заходиш, тим вище я росту. Хто я?",
+        "answer": "яма",
+    },
+    {
+        "question": "Що можна побачити із заплющеними очима?",
+        "answer": "сон",
+    },
 ]
 
 
@@ -155,9 +177,12 @@ def handle_progress(message):
     else:
         items_str = "поки порожньо"
 
+    title = get_guide_title(record["completed_quests"])
     text = (
         f"📊 Прогрес мандрівника {record['first_name']}:\n"
+        f"🎖️ Звання: {title}\n"
         f"🏆 Виконано квестів: {record['completed_quests']}\n"
+        f"🧩 Розгадано загадок: {record['solved_riddles']}\n"
         f"🎒 Наплічник:\n{items_str}"
     )
     bot.send_message(message.chat.id, text)
@@ -246,11 +271,18 @@ def handle_inventory(message):
 # Riddle command
 @bot.message_handler(commands=["riddle"])
 def handle_riddle(message):
+    record = get_or_create_user(users_data, message)
     riddle = random.choice(RIDDLES)
+    user_id = str(message.from_user.id)
+
+    record["current_riddle"] = riddle
+    record["state"] = "waiting_for_riddle_answer"
+    riddle_attempts[user_id] = 0
+    save_users_data(users_data)
 
     bot.send_message(
         message.chat.id,
-        riddle
+        f"🧩 {riddle['question']}"
     )
 
 # ------------------------
@@ -330,6 +362,32 @@ def handle_any_message(message):
         return
 
     record = get_or_create_user(users_data, message)
+    user_id = str(message.from_user.id)
+
+    if record["state"] == "waiting_for_riddle_answer" and record.get("current_riddle"):
+        answer = message.text.strip().lower()
+        correct = record["current_riddle"]["answer"].strip().lower()
+
+        if answer == correct:
+            attempt = riddle_attempts.get(user_id, 0) + 1
+            record["solved_riddles"] += 1
+            record["current_riddle"] = None
+            record["state"] = "idle"
+            riddle_attempts.pop(user_id, None)
+            save_users_data(users_data)
+            bot.send_message(
+                message.chat.id,
+                f"Вітаю! Ти вгадав загадку з {attempt}-ї спроби!\n"
+                f"Розгадано загадок: {record['solved_riddles']}."
+            )
+        else:
+            riddle_attempts[user_id] = riddle_attempts.get(user_id, 0) + 1
+            bot.send_message(
+                message.chat.id,
+                "Не зовсім так! Спробуй ще раз або подумай уважніше!"
+            )
+        return
+
     if record["state"] == "waiting_for_report" and record["current_quest"]:
         quest = record["current_quest"]
         record["completed_quests"] += 1

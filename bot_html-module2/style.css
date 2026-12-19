@@ -1,0 +1,179 @@
+
+/* Global settings */
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-color: #080808;
+    --text-color: #f5f5f5;
+    --card-color: #141414;
+    --border-color: #292929;
+}
+
+body {
+    margin: 0;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+/* Main application */
+.app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 28px 18px;
+    text-align: center;
+}
+
+/* Main heading */
+h1 {
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    color: var(--text-color);
+    opacity: 0.55;
+    font-size: 14px;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+/* Cards */
+.card {
+    background: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s ease;
+}
+
+.card:hover {
+    border-color: #555555;
+}
+
+h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 14px;
+    letter-spacing: -0.3px;
+}
+
+.card p {
+    font-size: 14px;
+    color: var(--text-color);
+    opacity: 0.8;
+}
+
+/* Avatar */
+.avatar {
+    display: block;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    margin: 0 auto 18px;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+}
+
+/* Buttons */
+#quest-button,
+#inventory-button,
+#mood-button {
+    background: #f2f2f2;
+    color: #080808;
+    border: 1px solid #f2f2f2;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#quest-button:hover,
+#inventory-button:hover,
+#mood-button:hover {
+    background: #cccccc;
+    border-color: #cccccc;
+}
+
+#quest-button:active,
+#inventory-button:active,
+#mood-button:active {
+    transform: scale(0.97);
+}
+
+/* Inventory list */
+#inventory-list {
+    text-align: left;
+    margin: 0 0 18px;
+    padding-left: 22px;
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+#inventory-list li {
+    padding: 3px 0;
+}
+
+/* Inventory hint */
+.inventory-hint {
+    font-size: 11px !important;
+    opacity: 0.6 !important;
+    line-height: 1.5;
+    margin-top: 14px;
+    margin-bottom: 0;
+}
+
+/* Timestamps */
+.timestamp {
+    color: var(--text-color) !important;
+    opacity: 0.4 !important;
+    font-size: 11px !important;
+    margin-top: 18px;
+    margin-bottom: 0;
+}
+
+/* Statistics */
+.stats {
+    background: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 22px;
+}
+
+.stats p {
+    margin: 0;
+    color: var(--text-color);
+    opacity: 0.6;
+    font-size: 13px;
+}
+
+#click-count {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 400px) {
+    .app {
+        padding: 22px 14px;
+    }
+
+    .card {
+        padding: 22px 16px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}
