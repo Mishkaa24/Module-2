@@ -1,11 +1,23 @@
 import json
+import os
 import random
+
 import telebot
+from dotenv import load_dotenv
 from telebot import types
 
-from config import BOT_TOKEN
+load_dotenv()
 
-USERS_DATA_FILE = "users_data.json"
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+if not BOT_TOKEN:
+    raise RuntimeError(
+        "Не знайдено BOT_TOKEN. Створи файл .env у папці проєкту "
+        "та додай BOT_TOKEN=твій_токен."
+    )
+
+USERS_DATA_FILE = os.getenv("USERS_DATA_FILE", "users_data.json")
+MINIAPP_URL = os.getenv("MINIAPP_URL", "")
+BOT_MODE = os.getenv("BOT_MODE", "dev")
 
 
 def load_users_data():
@@ -50,8 +62,6 @@ users_data = load_users_data()
 riddle_attempts = {}
 
 bot = telebot.TeleBot(BOT_TOKEN)
-
-MINIAPP_URL = "https://mishkaa24.github.io/bot_html-module2"
 
 # -------------------------
 # DATA
@@ -192,17 +202,18 @@ def handle_progress(message):
 def handle_start(message):
     record = get_or_create_user(users_data, message)
     name = record["first_name"]
+    prefix = "[DEV] " if BOT_MODE == "dev" else ""
 
     if record["completed_quests"] > 0 or record["inventory"]:
         text = (
-            f"З поверненням, {name}! 🗺️\n"
+            f"{prefix}З поверненням, {name}! 🗺️\n"
             f"Завершено завдань: {record['completed_quests']}. "
             f"Предметів у наплічнику: {len(record['inventory'])}.\n"
             "Напиши /help, щоб подивитися мої можливості."
         )
     else:
         text = (
-            f"Вітаю у світі пригод, {name}! 🗺️\n"
+            f"{prefix}Вітаю у світі пригод, {name}! 🗺️\n"
             "Я твій особистий провідник у цьому квесті.\n"
             "Напиши /help, щоб подивитися мої можливості."
         )
@@ -439,3 +450,5 @@ def handle_any_message(message):
 if __name__ == "__main__":
     print("Bot is running...")
     bot.infinity_polling()
+
+
