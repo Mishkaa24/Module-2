@@ -9,11 +9,18 @@ from telebot import types
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+TREASURE_CODE = os.getenv("TREASURE_CODE")
+ADMIN_ID = os.getenv("ADMIN_ID")
+
 if not BOT_TOKEN:
     raise RuntimeError(
         "Не знайдено BOT_TOKEN. Створи файл .env у папці проєкту "
         "та додай BOT_TOKEN=твій_токен."
     )
+if not TREASURE_CODE:
+    raise RuntimeError("Не налаштовано TREASURE_CODE у файлі .env!")
+if not ADMIN_ID:
+    raise RuntimeError("Не налаштовано ADMIN_ID у файлі .env!")
 
 USERS_DATA_FILE = os.getenv("USERS_DATA_FILE", "users_data.json")
 MINIAPP_URL = os.getenv("MINIAPP_URL", "")
@@ -253,6 +260,30 @@ def handle_app(message):
     )
 
 #-------------------------
+@bot.message_handler(commands=["treasure"])
+def handle_treasure(message):
+    record = get_or_create_user(users_data, message)
+    record["state"] = "waiting_for_treasure_code"
+    save_users_data(users_data)
+    bot.send_message(
+        message.chat.id,
+        "🏛 Ти стоїш перед зачиненими воротами Стародавньої Скарбниці. "
+        "Назви таємне слово-пароль!"
+    )
+
+
+@bot.message_handler(commands=["admin"])
+def handle_admin(message):
+    if str(message.from_user.id) != ADMIN_ID:
+        bot.send_message(message.chat.id, "⛔ У вас немає прав доступу до цієї команди!")
+        return
+
+    names = ", ".join(record["first_name"] for record in users_data.values()) or "немає"
+    bot.send_message(
+        message.chat.id,
+        f"🔐 Адмін-статистика:\nКористувачів: {len(users_data)}\nІмена: {names}"
+    )
+
 @bot.message_handler(commands=["quest"])
 def handle_quest(message):
     task = random.choice(QUEST_TASKS)
@@ -375,6 +406,26 @@ def handle_any_message(message):
     record = get_or_create_user(users_data, message)
     user_id = str(message.from_user.id)
 
+    if record["state"] == "waiting_for_treasure_code":
+        answer = message.text.strip().lower()
+        correct = TREASURE_CODE.strip().lower()
+
+        if answer == correct:
+            treasure = "Старовинний кубок королів"
+            if treasure not in record["inventory"]:
+                record["inventory"].append(treasure)
+            record["state"] = "idle"
+            save_users_data(users_data)
+            bot.send_message(
+                message.chat.id,
+                "🏆 Ворота відчинилися! Ти отримав Старовинний кубок королів."
+            )
+        else:
+            bot.send_message(
+                message.chat.id,
+                "Замок навіть не ворухнувся. Пароль невірний, спробуй ще раз!"
+            )
+        return
     if record["state"] == "waiting_for_riddle_answer" and record.get("current_riddle"):
         answer = message.text.strip().lower()
         correct = record["current_riddle"]["answer"].strip().lower()

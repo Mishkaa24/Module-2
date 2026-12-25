@@ -1,7 +1,7 @@
 {
   "1610621590": {
     "first_name": "Mishka",
-    "state": "idle",
+    "state": "waiting_for_riddle_answer",
     "completed_quests": 6,
     "current_quest": null,
     "inventory": [
@@ -11,6 +11,11 @@
       "Щит вартового",
       "Ліхтар мандрівника",
       "Карта підземель"
-    ]
+    ],
+    "current_riddle": {
+      "question": "Що можна побачити із заплющеними очима?",
+      "answer": "сон"
+    },
+    "solved_riddles": 3
   }
 }
