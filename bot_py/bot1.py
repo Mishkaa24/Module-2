@@ -128,9 +128,9 @@ def handle_help(message):
 
 @bot.message_handler(commands=["app"])
 def handle_app(message):
-    app_keyboard = types.InlineKeyboardMarkup()
+    app_keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True)
     app_keyboard.add(
-        types.InlineKeyboardButton(
+        types.KeyboardButton(
             "Відкрити екран асистента 🗺️",
             web_app=types.WebAppInfo(url=MINIAPP_URL),
         )
