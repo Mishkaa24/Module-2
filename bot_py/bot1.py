@@ -149,6 +149,8 @@ HELP_TEXT = (
     "/inventory або /bag - переглянути наплічник\n"
     "/riddle - отримати загадку мандрівника\n"
     "/dice - кинути кубик долі\n"
+    "/riddle - отримати загадку мандрівника\n"
+    "/admin - отримати доступ до адміністративних функцій\n"
     "/gift [ім'я] - подарувати магічний сувенір\n\n"
     "Або просто напиши мені будь-яке повідомлення!"
 )
@@ -259,7 +261,7 @@ def handle_app(message):
         reply_markup=app_keyboard
     )
 
-#-------------------------
+#------------------------- Treasure command --------------------
 @bot.message_handler(commands=["treasure"])
 def handle_treasure(message):
     record = get_or_create_user(users_data, message)
@@ -397,7 +399,7 @@ def handle_web_app_data(message):
 # GENERAL MESSAGES
 # -------------------------
 
-@bot.message_handler(func=lambda message: True)
+@bot.message_handler(func=lambda message: bool(message.text) and not message.text.startswith("/"))
 def handle_any_message(message):
 
     if not message.text:

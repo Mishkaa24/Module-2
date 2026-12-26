@@ -1,7 +1,7 @@
 {
   "1610621590": {
     "first_name": "Mishka",
-    "state": "waiting_for_riddle_answer",
+    "state": "idle",
     "completed_quests": 6,
     "current_quest": null,
     "inventory": [
@@ -10,7 +10,8 @@
       "Мотузка",
       "Щит вартового",
       "Ліхтар мандрівника",
-      "Карта підземель"
+      "Карта підземель",
+      "Старовинний кубок королів"
     ],
     "current_riddle": {
       "question": "Що можна побачити із заплющеними очима?",
