@@ -1,6 +1,7 @@
 import json
 import os
 import random
+import re
 
 import telebot
 from dotenv import load_dotenv
@@ -18,6 +19,11 @@ BOT_MODE = os.getenv("BOT_MODE", "dev")
 
 if not BOT_TOKEN:
     raise RuntimeError("Не знайдено BOT_TOKEN у файлі .env!")
+if not re.fullmatch(r"\d+:[A-Za-z0-9_-]+", BOT_TOKEN):
+    raise RuntimeError(
+        "BOT_TOKEN має некоректний формат. Скопіюй повний токен із BotFather "
+        "у вигляді числовий_ID:секретна_частина."
+    )
 if not TREASURE_CODE:
     raise RuntimeError("Не налаштовано TREASURE_CODE у файлі .env!")
 if not ADMIN_ID:
