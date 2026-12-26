@@ -5,3 +5,4 @@ script.js
 images/
 __pycache__/
 .env
+assistant.db
